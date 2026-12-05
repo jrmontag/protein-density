@@ -66,6 +66,14 @@ window.FOODS = [
     note: ""
   },
   {
+    id: "edamame-dried",
+    name: "Edamame, dry roasted",
+    category: "soy",
+    serving: { grams: 30, label: "1/4 cup (30 g)" },
+    per100g: { kcal: 440, protein: 38.0, fat: 18.0, satFat: 2.5, carbs: 30.0, fiber: 18.0, sugar: 2.0, sodium: 250 },
+    note: "Roasted and salted; dense in protein but also in calories."
+  },
+  {
     id: "tvp",
     name: "Textured vegetable protein, dry",
     category: "soy",
@@ -246,6 +254,14 @@ window.FOODS = [
     note: "High sodium relative to its calories."
   },
   {
+    id: "cottage-cheese-0",
+    name: "Cottage cheese, 0%",
+    category: "dairy",
+    serving: { grams: 226, label: "1 cup (226 g)" },
+    per100g: { kcal: 72, protein: 10.0, fat: 0.3, satFat: 0.2, carbs: 6.7, fiber: 0.0, sugar: 3.8, sodium: 300 },
+    note: ""
+  },
+  {
     id: "kefir",
     name: "Kefir, lowfat",
     category: "dairy",
@@ -338,6 +354,30 @@ window.FOODS = [
     note: ""
   },
   {
+    id: "cashews",
+    name: "Cashews",
+    category: "nut-seed",
+    serving: { grams: 28, label: "1 oz (28 g)" },
+    per100g: { kcal: 553, protein: 18.2, fat: 43.9, satFat: 7.8, carbs: 30.2, fiber: 3.3, sugar: 5.9, sodium: 12 },
+    note: ""
+  },
+  {
+    id: "pistachios",
+    name: "Pistachios",
+    category: "nut-seed",
+    serving: { grams: 28, label: "1 oz (28 g)" },
+    per100g: { kcal: 560, protein: 20.2, fat: 45.3, satFat: 5.9, carbs: 27.2, fiber: 10.3, sugar: 7.7, sodium: 1 },
+    note: ""
+  },
+  {
+    id: "walnuts",
+    name: "Walnuts",
+    category: "nut-seed",
+    serving: { grams: 28, label: "1 oz (28 g)" },
+    per100g: { kcal: 654, protein: 15.2, fat: 65.2, satFat: 6.1, carbs: 13.7, fiber: 6.7, sugar: 2.6, sodium: 2 },
+    note: ""
+  },
+  {
     id: "almond-butter",
     name: "Almond butter",
     category: "nut-seed",
@@ -385,6 +425,14 @@ window.FOODS = [
     per100g: { kcal: 595, protein: 17.0, fat: 53.8, satFat: 7.5, carbs: 21.2, fiber: 9.3, sugar: 0.5, sodium: 115 },
     note: ""
   },
+  {
+    id: "sesame-seeds",
+    name: "Sesame seeds",
+    category: "nut-seed",
+    serving: { grams: 9, label: "1 tbsp (9 g)" },
+    per100g: { kcal: 573, protein: 17.7, fat: 49.7, satFat: 7.0, carbs: 23.5, fiber: 11.8, sugar: 0.3, sodium: 11 },
+    note: ""
+  },
 
   // -------------------------------------------------------------- grain ----
   {
@@ -401,6 +449,22 @@ window.FOODS = [
     category: "grain",
     serving: { grams: 185, label: "1 cup (185 g)" },
     per100g: { kcal: 120, protein: 4.4, fat: 1.9, satFat: 0.2, carbs: 21.3, fiber: 2.8, sugar: 0.9, sodium: 7 },
+    note: ""
+  },
+  {
+    id: "farro",
+    name: "Farro, dry",
+    category: "grain",
+    serving: { grams: 47, label: "1/4 cup dry (47 g)" },
+    per100g: { kcal: 362, protein: 12.8, fat: 2.1, satFat: 0.0, carbs: 72.0, fiber: 6.4, sugar: 0.0, sodium: 0 },
+    note: ""
+  },
+  {
+    id: "barley",
+    name: "Barley, pearled, dry",
+    category: "grain",
+    serving: { grams: 50, label: "1/4 cup dry (50 g)" },
+    per100g: { kcal: 352, protein: 9.9, fat: 1.2, satFat: 0.2, carbs: 77.7, fiber: 15.6, sugar: 0.8, sodium: 9 },
     note: ""
   },
   {

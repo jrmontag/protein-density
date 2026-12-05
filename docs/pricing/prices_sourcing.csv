@@ -4,6 +4,7 @@ tofu-extra-firm,soy,396,2.89,High,Walmart (Nasoya extra-firm organic 14oz $2.92)
 tofu-silken,soy,340,2.49,Medium,"Category estimate (Mori-Nu shelf-stable silken, typical $2.29-2.69/12oz)"
 tempeh,soy,227,3.69,Medium,"Category estimate, Lightlife dominant brand, typical $3.49-3.99/8oz"
 edamame,soy,396,3.29,Medium,"Category estimate, frozen shelled edamame 12-16oz typical range"
+edamame-dried,soy,170,5.49,Low,"Category estimate, 6oz bag of dry roasted edamame (e.g. Seapoint/Trader Joe's style), niche item"
 tvp,soy,340,4.99,Medium,"Category estimate, specialty/bulk aisle item (Bob's Red Mill-style)"
 soy-milk,soy,1892,3.99,Medium,"Category estimate, Silk/store-brand unsweetened half gallon"
 soy-curls,soy,227,6.99,Low,"Category estimate, niche specialty item (Butler Soy Curls)"
@@ -26,6 +27,7 @@ greek-yogurt-5,dairy,907,4.79,High,"Walmart 32oz whole-milk tubs: bettergoods $3
 skyr,dairy,680,6.99,High,Target: Siggi's plain 24oz $6.99 (category-dominant brand)
 cottage-cheese-2,dairy,680,3.59,High,"Walmart 24oz tubs: Great Value $2.87, Daisy $4.36 (blended)"
 cottage-cheese-1,dairy,680,3.49,High,"Walmart 24oz tubs: Great Value $2.87, Daisy $4.36 (blended)"
+cottage-cheese-0,dairy,680,3.39,Medium,"Category estimate, 24oz tub, priced just under 1-2% tubs; store-brand + Daisy blend"
 kefir,dairy,946,3.79,High,Walmart: Lifeway (category-dominant brand) 32oz $3.66
 cheddar,dairy,227,3.79,High,"BLS $5.96/lb (all-forms avg) blended w/ block-format brands (Cabot/Tillamook ~$4-5, GV cubed $1.97-2.37)"
 mozzarella,dairy,227,2.99,High,Walmart: Great Value block/shredded $1.87-1.97 blended w/ Galbani/BelGioioso $3.49-4.46
@@ -37,14 +39,20 @@ egg-whites,egg,396,2.99,High,Same basis as eggs-whole (you buy the whole dozen)
 egg-whites-carton,egg,946,5.49,Medium,"Category estimate, liquid egg whites (Egg Beaters/store-brand) 32oz carton"
 peanut-butter,nut-seed,454,2.99,High,Walmart 16oz: Great Value tier ~$2.28-2.68 blended w/ Jif/Skippy ~$3.28-3.98
 almonds,nut-seed,454,6.99,Medium,"Category estimate, 16oz bag, store-brand ~$5.98-6.98 blended w/ Blue Diamond ~$7.98-8.98"
+cashews,nut-seed,454,8.49,Medium,"Category estimate, 16oz bag, store-brand ~$7-8 blended w/ name brand ~$9-10"
+pistachios,nut-seed,340,9.99,Medium,"Category estimate, 12oz shelled roasted; shelled costs more per edible gram than in-shell"
+walnuts,nut-seed,454,7.99,Medium,"Category estimate, 16oz bag of halves/pieces, store+name blend"
 almond-butter,nut-seed,454,8.99,Medium,"Category estimate, 16oz jar, mainstream brands (MaraNatha/Justin's) $7.99-10.99"
 pumpkin-seeds,nut-seed,340,6.49,Medium,"Category estimate, 12oz raw pepitas"
 hemp-hearts,nut-seed,454,12.99,Medium,"Category estimate, Manitoba Harvest (dominant brand) 16oz"
 chia,nut-seed,454,6.49,Medium,"Category estimate, 16oz bag"
 sunflower-seeds,nut-seed,454,3.99,Medium,"Category estimate, 16oz shelled kernels"
 tahini,nut-seed,454,7.99,Low,"Category estimate, 16oz jar specialty item"
+sesame-seeds,nut-seed,227,4.49,Low,"Category estimate, 8oz hulled sesame seeds, specialty/bulk item"
 oats,grain,1130,3.99,High,"Walmart-style: Quaker ~$4.48-5.48 blended w/ Great Value ~$2.98-3.48, 42oz canister"
 quinoa-cooked,grain,1362,4.99,Medium,"Category estimate, 16oz dry bag, store+name blend"
+farro,grain,454,3.99,Low,"Category estimate, 16oz dry pearled/semi-pearled farro, specialty grain"
+barley,grain,454,1.69,Medium,"Category estimate, 16oz dry pearled barley (Bob's Red Mill/store brand)"
 whole-wheat-bread,grain,680,3.49,High,BLS white-bread anchor $1.81-1.83/lb scaled + WW premium; store+name blend
 high-protein-bread,grain,765,6.99,High,"Walmart: Dave's Killer Bread $5.78/20.5oz scaled to 27oz (~$7.62), blended down slightly for cheaper high-protein lines"
 seitan,grain,227,4.99,Medium,"Category estimate, prepared seitan (Upton's Naturals), niche/specialty"
