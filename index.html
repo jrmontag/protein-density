@@ -146,6 +146,24 @@ input[type="search"]::placeholder { color: var(--text-muted); }
 .hl-ring { fill: none; stroke: var(--text-primary); stroke-width: 2; pointer-events: none; }
 .hl-label { fill: var(--text-primary); font-size: 11.5px; font-weight: 600; paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; pointer-events: none; }
 tr.hl td { background: var(--hover-wash); }
+.card-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button {
+  appearance: none; font: inherit; font-size: 12px; padding: 4px 10px; border: 0;
+  background: var(--surface-1); color: var(--text-secondary); cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button:hover { background: var(--hover-wash); }
+.seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+.seg button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+.ternary-grid { stroke: var(--gridline); stroke-width: 1; }
+.mix-row { display: grid; grid-template-columns: minmax(0, 1fr) 72px 34px; align-items: center; gap: 8px; font-size: 12px; line-height: 1.55; }
+.mix-row .lbl { color: var(--text-secondary); }
+.mix-row.sub .lbl { padding-left: 12px; color: var(--text-muted); }
+.mix-row .val { text-align: right; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.mix-track { height: 6px; border-radius: 3px; background: var(--gridline); overflow: hidden; }
+.mix-fill { height: 100%; border-radius: 3px; background: var(--text-secondary); }
+.mix-row.sub .mix-fill { background: var(--text-muted); }
 .tt-sub { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 8px 0 3px; }
 .axis-text { fill: var(--text-muted); font-size: 11px; }
 .axis-text.tabular { font-variant-numeric: tabular-nums; }
@@ -226,7 +244,8 @@ footer strong { color: var(--text-secondary); }
     is where you want to shop. 
     </p><p> 
     The second chart shows what rides along with the protein: where each food's calories
-    come from. The two charts are linked — hover or tap a dot in either one and the same
+    come from, as protein, fat and carbs — or split further into saturated and unsaturated
+    fat, sugar and starch. The two charts are linked — hover or tap a dot in either one and the same
     food lights up in both, and search highlights matches everywhere. Click a category
     chip below to filter.
   </p>
@@ -264,20 +283,18 @@ footer strong { color: var(--text-secondary); }
 
   <figure class="card chart-card">
     <div class="card-head">
-      <h2 class="card-title">Where the calories come from</h2>
-      <p class="card-sub">Each corner is one calorie source. A food sits at the calorie-weighted
-        average of the corners, so it is pulled toward whatever supplies most of its energy.
-        Pulls toward opposite corners cancel, so a dot near the middle can hide a lopsided
-        mix — hover it to see the pulls.</p>
+      <div class="card-head-row">
+        <h2 class="card-title">Where the calories come from</h2>
+        <div class="seg" role="group" aria-label="Calorie-source view">
+          <button type="button" data-view="triangle" aria-pressed="true">Protein · fat · carbs</button>
+          <button type="button" data-view="pentagon" aria-pressed="false">Five sources</button>
+        </div>
+      </div>
+      <p class="card-sub" id="sources-sub"></p>
     </div>
     <svg id="sources-chart" class="chart-svg" role="img" aria-labelledby="sources-title sources-desc"></svg>
     <p id="sources-title" class="visually-hidden">Calorie sources for vegetarian protein sources</p>
-    <p id="sources-desc" class="visually-hidden">
-      Pentagon plot with five corners: protein, unsaturated fat, saturated fat, sugar, and
-      starch and other carbohydrates. Each food is placed at the average of the corner
-      positions weighted by the share of its calories from each source. The tooltip and the
-      table list the exact shares.
-    </p>
+    <p id="sources-desc" class="visually-hidden"></p>
     <div class="tooltip" id="sources-tooltip" role="status" aria-live="polite"></div>
   </figure>
 </div>
@@ -377,7 +394,9 @@ footer strong { color: var(--text-secondary); }
       proteinPer100kcal: n.protein / n.kcal * 100,
       dollarsPerGramProtein: dollarsPerGram / (n.protein / 100),
       dollarsPerGram: dollarsPerGram,
-      shares: calorieShares(n)
+      shares: calorieShares(n),
+      // Below ~1 g fat per 100 g the ratio is noise from rounded labels.
+      satOfFat: n.fat >= 1 ? Math.min(n.satFat, n.fat) / n.fat : null
     });
   });
 
@@ -424,6 +443,7 @@ footer strong { color: var(--text-secondary); }
     hidden: {},
     query: "",
     sortKey: "dollarsPerGramProtein",
+    sourcesView: "triangle",
     sortDir: 1
   };
 
@@ -436,6 +456,30 @@ footer strong { color: var(--text-secondary); }
   // (No food here sits near the sugar or saturated-fat corners; that empty
   // space is itself the finding.)
   var SOURCES_LABEL_IDS = { "whey-isolate": true, "almond-butter": true, "cheddar": true, "whole-wheat-pasta": true };
+  // In the triangle, positions are exact, so the defaults can sit anywhere:
+  // peanut butter and cheddar land close together at the fat corner even
+  // though their fats differ sharply — the tooltip's split shows the difference.
+  var TRIANGLE_LABEL_IDS = { "whey-isolate": true, "peanut-butter": true, "cheddar": true, "whole-wheat-pasta": true, "milk-skim": true };
+
+  var SOURCE_VIEWS = {
+    triangle: {
+      sub: "A ternary plot: each food sits where its protein, fat and carb shares of calories " +
+           "meet, so every position is exact. Horizontal lines mark the protein share. " +
+           "Hover a food to see how its fat splits into saturated and unsaturated, and its carbs into sugar and starch.",
+      desc: "Ternary plot. Corners are protein, fat, and carbohydrates; each food is placed by " +
+            "its share of calories from each. Horizontal gridlines mark protein share in steps of " +
+            "20 percent. The tooltip and the table give the full split, including saturated fat and sugar."
+    },
+    pentagon: {
+      sub: "Each corner is one calorie source, and a food sits at the calorie-weighted average " +
+           "of the corners. Pulls toward opposite corners cancel, so a dot near the middle can " +
+           "hide a lopsided mix — hover it to see the pulls.",
+      desc: "Pentagon plot with five corners: protein, unsaturated fat, saturated fat, sugar, and " +
+            "starch and other carbohydrates. Each food is placed at the average of the corner " +
+            "positions weighted by the share of its calories from each source. The tooltip and " +
+            "the table list the exact shares."
+    }
+  };
 
   // The single cost metric the chart plots.
   var Y = {
@@ -681,6 +725,70 @@ footer strong { color: var(--text-secondary); }
   });
 
   function drawSources(chart, data) {
+    if (state.sourcesView === "triangle") drawTriangle(chart, data);
+    else drawPentagon(chart, data);
+  }
+
+  // Ternary plot of protein / fat / carbs. Three shares that sum to one have
+  // two degrees of freedom, so unlike the pentagon every position is exact
+  // and gridlines can be read. Carbs here are sugar + starch (fiber excluded).
+  function drawTriangle(chart, data) {
+    var svg = chart.svg;
+    var width = svg.parentNode.clientWidth - 16;
+    var height = Math.max(320, Math.min(500, Math.round(width * 0.86)));
+    beginChart(chart, height);
+    chart.vertexXY = null;
+
+    var topRoom = 34, bottomRoom = 40, sideRoom = 44;
+    var side = Math.min(width - 2 * sideRoom, (height - topRoom - bottomRoom) / 0.866);
+    var h = side * 0.866, cx0 = width / 2;
+    var P = { x: cx0, y: topRoom };                     // protein, top
+    var C = { x: cx0 - side / 2, y: topRoom + h };      // carbs, bottom-left
+    var F = { x: cx0 + side / 2, y: topRoom + h };      // fat, bottom-right
+    function at(p, f, c) { return { x: p * P.x + f * F.x + c * C.x, y: p * P.y + f * F.y + c * C.y }; }
+
+    var g = el("g", {});
+    svg.appendChild(g);
+    // Protein-share gridlines (horizontal) — labeled, because protein is the
+    // share this page is about. Faint unlabeled fat and carb lines complete
+    // the grid so a point can be read against all three.
+    [0.2, 0.4, 0.6, 0.8].forEach(function (t) {
+      var a = at(t, 1 - t, 0), b = at(t, 0, 1 - t);
+      g.appendChild(el("line", { class: "ternary-grid", x1: a.x, y1: a.y, x2: b.x, y2: b.y }));
+      var lab = el("text", { class: "axis-text tabular", x: b.x - 6, y: b.y + 4, "text-anchor": "end" });
+      lab.textContent = Math.round(t * 100) + "%";
+      g.appendChild(lab);
+      var f1 = at(1 - t, t, 0), f2 = at(0, t, 1 - t);
+      g.appendChild(el("line", { class: "ternary-grid", x1: f1.x, y1: f1.y, x2: f2.x, y2: f2.y, opacity: 0.55 }));
+      var c1 = at(1 - t, 0, t), c2 = at(0, 1 - t, t);
+      g.appendChild(el("line", { class: "ternary-grid", x1: c1.x, y1: c1.y, x2: c2.x, y2: c2.y, opacity: 0.55 }));
+    });
+    g.appendChild(el("polygon", { class: "frame", points: [P, F, C].map(function (v) { return v.x + "," + v.y; }).join(" ") }));
+
+    [[P, "Protein", "middle", 0, -12], [C, "Carbs", "middle", 0, 22], [F, "Fat", "middle", 0, 22]].forEach(function (c) {
+      var t = el("text", { class: "vertex-label", x: c[0].x + c[3], y: c[0].y + c[4], "text-anchor": c[2] });
+      t.textContent = c[1];
+      g.appendChild(t);
+    });
+    var cap = el("text", { class: "axis-text", x: C.x - 6, y: topRoom + h * 0.1 + 4, "text-anchor": "start" });
+    cap.textContent = "% kcal from protein";
+    g.appendChild(cap);
+
+    chart.under = el("g", {}); svg.appendChild(chart.under);
+    var pointsG = el("g", {}); svg.appendChild(pointsG);
+    data.forEach(function (r) {
+      var s = r.shares, fat = s.satFat + s.unsatFat, carbs = s.sugar + s.starch;
+      var pt = at(s.protein, fat, carbs);
+      addPoint(chart, pointsG, r, pt.x, pt.y,
+        r.food.name + ": calories " + Math.round(s.protein * 100) + "% protein, " +
+        Math.round(fat * 100) + "% fat (" + Math.round(s.satFat * 100) + "% saturated), " +
+        Math.round(carbs * 100) + "% carbs (" + Math.round(s.sugar * 100) + "% sugar)");
+    });
+    addLabels(chart, pointsG, width, function (p) { return p.cx > cx0 + side * 0.15; }, TRIANGLE_LABEL_IDS);
+    chart.over = el("g", {}); svg.appendChild(chart.over);
+  }
+
+  function drawPentagon(chart, data) {
     var svg = chart.svg;
     var width = svg.parentNode.clientWidth - 16;
     var height = Math.max(340, Math.min(520, Math.round(width * 0.92)));
@@ -753,6 +861,25 @@ footer strong { color: var(--text-secondary); }
   var sources = makeChart("sources-chart", "sources-tooltip", drawSources);
   var CHARTS = [scatter, sources];
 
+  var segButtons = document.querySelectorAll(".seg button");
+  function applySourcesView() {
+    var v = SOURCE_VIEWS[state.sourcesView];
+    document.getElementById("sources-sub").textContent = v.sub;
+    document.getElementById("sources-desc").textContent = v.desc;
+    segButtons.forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.view === state.sourcesView ? "true" : "false");
+    });
+  }
+  segButtons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (state.sourcesView === b.dataset.view) return;
+      state.sourcesView = b.dataset.view;
+      applySourcesView();
+      renderCharts();
+    });
+  });
+  applySourcesView();
+
   // ------------------------------------------------------- linked highlight --
   // One hovered food for the whole page. The chart the pointer is in shows the
   // tooltip; every chart rings the food and names it; the table row lights up.
@@ -811,6 +938,21 @@ footer strong { color: var(--text-secondary); }
     return d;
   }
 
+  // One line of the calorie split: label, a bar on a 0–100% track, value.
+  function mixRow(label, share, isSub) {
+    var d = document.createElement("div");
+    d.className = "mix-row" + (isSub ? " sub" : "");
+    var l = document.createElement("span"); l.className = "lbl"; l.textContent = label;
+    var track = document.createElement("span"); track.className = "mix-track";
+    var fill = document.createElement("span"); fill.className = "mix-fill";
+    fill.style.display = "block";
+    fill.style.width = (share * 100).toFixed(1) + "%";
+    track.appendChild(fill);
+    var v = document.createElement("span"); v.className = "val"; v.textContent = Math.round(share * 100) + "%";
+    d.appendChild(l); d.appendChild(track); d.appendChild(v);
+    return d;
+  }
+
   function showTooltip(chart, r, cx, cy) {
     var tooltip = chart.tooltip;
     var f = r.food, n = f.per100g;
@@ -866,11 +1008,24 @@ footer strong { color: var(--text-secondary); }
     sub.className = "tt-sub";
     sub.textContent = "Calories from";
     tooltip.appendChild(sub);
-    var shareEl = document.createElement("div");
-    SOURCES.forEach(function (s) {
-      shareEl.appendChild(row(s.label, Math.round(r.shares[s.key] * 100) + "%"));
+    var sh = r.shares, fatShare = sh.satFat + sh.unsatFat;
+    [["Protein", sh.protein, false],
+     ["Fat", fatShare, false],
+     ["saturated", sh.satFat, true],
+     ["unsaturated", sh.unsatFat, true],
+     ["Carbs", sh.sugar + sh.starch, false],
+     ["sugar", sh.sugar, true],
+     ["starch & other", sh.starch, true]
+    ].forEach(function (m) {
+      tooltip.appendChild(mixRow(m[0], m[1], m[2]));
     });
-    tooltip.appendChild(shareEl);
+    if (r.satOfFat !== null) {
+      var satNote = document.createElement("div");
+      satNote.className = "tt-cap";
+      satNote.style.marginTop = "4px";
+      satNote.textContent = Math.round(r.satOfFat * 100) + "% of this food's fat is saturated.";
+      tooltip.appendChild(satNote);
+    }
 
     if (f.note) {
       var note = document.createElement("div");
@@ -933,6 +1088,7 @@ footer strong { color: var(--text-secondary); }
     { key: "share-satFat",          label: "% sat fat",       get: function (r) { return pct(r.shares.satFat); } },
     { key: "share-sugar",           label: "% sugar",         get: function (r) { return pct(r.shares.sugar); } },
     { key: "share-starch",          label: "% starch",        get: function (r) { return pct(r.shares.starch); } },
+    { key: "satOfFat",              label: "Sat share of fat", get: function (r) { return r.satOfFat === null ? "—" : pct(r.satOfFat); } },
     { key: "kcal",                  label: "kcal /100 g",     get: function (r) { return String(r.food.per100g.kcal); } },
     { key: "protein",               label: "Protein /100 g",  get: function (r) { return r.food.per100g.protein.toFixed(1) + " g"; } },
     { key: "fat",                   label: "Fat",             get: function (r) { return r.food.per100g.fat.toFixed(1) + " g"; } },
@@ -952,6 +1108,7 @@ footer strong { color: var(--text-secondary); }
       case "dollarsPerGramProtein": return r[key];
       case "share-protein": case "share-unsatFat": case "share-satFat":
       case "share-sugar": case "share-starch": return r.shares[key.slice(6)];
+      case "satOfFat": return r.satOfFat === null ? -1 : r.satOfFat;
       default: return r.food.per100g[key];
     }
   }

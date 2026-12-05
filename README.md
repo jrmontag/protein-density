@@ -10,10 +10,11 @@ calorie budget.
 
 The bottom-right corner is cheap protein that barely touches your calorie budget.
 
-Beside it, a second chart shows **where each food's calories come from**: a
-pentagon, the five-corner relative of a ternary plot. Its corners are protein,
-unsaturated fat, saturated fat, sugar, and starch & other carbs. Each food sits at the
-calorie-weighted average of the corners. The two charts are linked: hovering (or
+Beside it, a second chart shows **where each food's calories come from**. By
+default it is a ternary plot of protein, fat, and carbs, where every position is
+exact. Hovering a food breaks its fat into saturated and unsaturated and its carbs
+into sugar and starch. A toggle switches to a five-corner view that places foods
+by all five sources at once. The two charts are linked: hovering (or
 tapping, or tabbing to) a food in either chart, or in the table, rings and names it
 in both. Search highlights matches in both.
 
@@ -33,8 +34,12 @@ are actually asking at the shelf.
 
 ## Reading it honestly
 
-The calorie-source chart is a 2-D picture of a five-way split, so it can't be
-exact. Pulls toward opposite corners cancel, so a dot near the middle can be a
+The triangle is exact, but it puts all fat in one corner: peanut butter and cheddar
+land close together even though about 20% of peanut butter's fat is saturated against
+about 57% of cheddar's. The tooltip shows the split, and the table's "Sat share of fat"
+column sorts by it.
+
+The five-source view is a 2-D picture of a five-way split, so it can't be exact. Pulls toward opposite corners cancel, so a dot near the middle can be a
 lopsided mix rather than an even one. Hovering a food draws a line to each corner,
 weighted by that source's share, and the tooltip and table give the exact
 percentages. The corner order (protein, unsaturated fat, saturated fat, sugar,
