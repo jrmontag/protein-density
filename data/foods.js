@@ -453,18 +453,18 @@ window.FOODS = [
   },
   {
     id: "farro",
-    name: "Farro, dry",
+    name: "Farro, cooked",
     category: "grain",
-    serving: { grams: 47, label: "1/4 cup dry (47 g)" },
-    per100g: { kcal: 362, protein: 12.8, fat: 2.1, satFat: 0.0, carbs: 72.0, fiber: 6.4, sugar: 0.0, sodium: 0 },
-    note: ""
+    serving: { grams: 140, label: "3/4 cup (140 g)" },
+    per100g: { kcal: 145, protein: 5.1, fat: 0.8, satFat: 0.0, carbs: 28.8, fiber: 2.6, sugar: 0.0, sodium: 0 },
+    note: "Derived from dry-label values at a ~2.5x cooked yield."
   },
   {
     id: "barley",
-    name: "Barley, pearled, dry",
+    name: "Barley, pearled, cooked",
     category: "grain",
-    serving: { grams: 50, label: "1/4 cup dry (50 g)" },
-    per100g: { kcal: 352, protein: 9.9, fat: 1.2, satFat: 0.2, carbs: 77.7, fiber: 15.6, sugar: 0.8, sodium: 9 },
+    serving: { grams: 157, label: "1 cup (157 g)" },
+    per100g: { kcal: 123, protein: 2.3, fat: 0.4, satFat: 0.1, carbs: 28.2, fiber: 3.8, sugar: 0.3, sodium: 3 },
     note: ""
   },
   {

@@ -95,8 +95,8 @@ window.PRICES = [
   // -------------------------------------------------------------- grain ----
   { id: "oats",                date: "2026-07-26", package: { grams: 1130, price: 3.99 },  unitNote: "40 oz canister." },
   { id: "quinoa-cooked",       date: "2026-07-26", package: { grams: 1362, price: 4.99 },  unitNote: "Cost of a 454 g dry bag; quinoa yields ~3x its dry weight cooked." },
-  { id: "farro", date: "2026-12-05", package: { grams: 454, price: 3.99 },  unitNote: "Dry weight." },
-  { id: "barley", date: "2026-12-05", package: { grams: 454, price: 1.69 },  unitNote: "Dry weight." },
+  { id: "farro",              date: "2026-12-05", package: { grams: 1135, price: 3.99 },  unitNote: "Cost of a 454 g dry bag; farro yields ~2.5x its dry weight cooked." },
+  { id: "barley",             date: "2026-12-05", package: { grams: 1300, price: 1.69 },  unitNote: "Cost of a 454 g dry bag; pearled barley yields ~2.9x its dry weight cooked." },
   { id: "whole-wheat-bread",   date: "2026-07-26", package: { grams: 680,  price: 3.49 },  unitNote: "24 oz loaf." },
   { id: "high-protein-bread",  date: "2026-07-26", package: { grams: 765,  price: 6.99 },  unitNote: "27 oz loaf." },
   { id: "seitan",              date: "2026-07-26", package: { grams: 227,  price: 4.99 },  unitNote: "Prepared, refrigerated." },
