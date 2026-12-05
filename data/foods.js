@@ -79,7 +79,15 @@ window.FOODS = [
     category: "soy",
     serving: { grams: 25, label: "1/4 cup dry (25 g)" },
     per100g: { kcal: 360, protein: 48.0, fat: 0.0, satFat: 0.0, carbs: 28.0, fiber: 16.0, sugar: 8.0, sodium: 8 },
-    note: "Rehydrates to roughly 3x its dry weight."
+    note: "Dry weight; see the rehydrated entry for the prepared form."
+  },
+  {
+    id: "tvp-prepared",
+    name: "Textured vegetable protein, rehydrated",
+    category: "soy",
+    serving: { grams: 75, label: "1/4 cup dry, rehydrated (75 g)" },
+    per100g: { kcal: 120, protein: 16.0, fat: 0.0, satFat: 0.0, carbs: 9.3, fiber: 5.3, sugar: 2.7, sodium: 3 },
+    note: "Derived from the dry entry at a ~3x rehydrated weight."
   },
   {
     id: "soy-milk",
@@ -91,11 +99,11 @@ window.FOODS = [
   },
   {
     id: "soy-curls",
-    name: "Soy curls, dry",
+    name: "Soy curls, rehydrated",
     category: "soy",
-    serving: { grams: 26, label: "1/3 cup dry (26 g)" },
-    per100g: { kcal: 385, protein: 42.0, fat: 15.0, satFat: 2.5, carbs: 27.0, fiber: 15.0, sugar: 6.0, sodium: 15 },
-    note: ""
+    serving: { grams: 65, label: "1/3 cup dry, rehydrated (65 g)" },
+    per100g: { kcal: 154, protein: 16.8, fat: 6.0, satFat: 1.0, carbs: 10.8, fiber: 6.0, sugar: 2.4, sodium: 6 },
+    note: "Derived from dry-label values at a ~2.5x rehydrated weight."
   },
 
   // ------------------------------------------------------------- legume ----
@@ -108,14 +116,6 @@ window.FOODS = [
     note: ""
   },
   {
-    id: "lentils-dry",
-    name: "Lentils, dry",
-    category: "legume",
-    serving: { grams: 50, label: "1/4 cup dry (50 g)" },
-    per100g: { kcal: 352, protein: 24.6, fat: 1.1, satFat: 0.2, carbs: 63.4, fiber: 10.7, sugar: 2.0, sodium: 6 },
-    note: "Priced dry; absorbs ~2.5x its weight in water when cooked."
-  },
-  {
     id: "chickpeas-canned",
     name: "Chickpeas, canned",
     category: "legume",
@@ -125,11 +125,11 @@ window.FOODS = [
   },
   {
     id: "chickpeas-dry",
-    name: "Chickpeas, dry",
+    name: "Chickpeas, cooked (from dry)",
     category: "legume",
-    serving: { grams: 50, label: "1/4 cup dry (50 g)" },
-    per100g: { kcal: 378, protein: 20.5, fat: 6.0, satFat: 0.6, carbs: 63.0, fiber: 12.2, sugar: 10.7, sodium: 24 },
-    note: ""
+    serving: { grams: 164, label: "1 cup (164 g)" },
+    per100g: { kcal: 164, protein: 8.9, fat: 2.6, satFat: 0.3, carbs: 27.4, fiber: 7.6, sugar: 4.8, sodium: 7 },
+    note: "Priced from a dry bag at a ~2.3x cooked yield; cheaper than canned."
   },
   {
     id: "black-beans-canned",
@@ -149,11 +149,11 @@ window.FOODS = [
   },
   {
     id: "split-peas-dry",
-    name: "Split peas, dry",
+    name: "Split peas, cooked",
     category: "legume",
-    serving: { grams: 50, label: "1/4 cup dry (50 g)" },
-    per100g: { kcal: 341, protein: 24.6, fat: 1.2, satFat: 0.2, carbs: 60.4, fiber: 25.5, sugar: 8.0, sodium: 15 },
-    note: ""
+    serving: { grams: 196, label: "1 cup (196 g)" },
+    per100g: { kcal: 118, protein: 8.3, fat: 0.4, satFat: 0.1, carbs: 21.1, fiber: 8.3, sugar: 2.9, sodium: 2 },
+    note: "Priced from a dry bag at a ~2.9x cooked yield."
   },
   {
     id: "hummus",
@@ -165,19 +165,19 @@ window.FOODS = [
   },
   {
     id: "chickpea-pasta",
-    name: "Chickpea pasta, dry",
+    name: "Chickpea pasta, cooked",
     category: "legume",
-    serving: { grams: 57, label: "2 oz dry (57 g)" },
-    per100g: { kcal: 333, protein: 19.3, fat: 6.1, satFat: 0.9, carbs: 56.0, fiber: 8.8, sugar: 3.5, sodium: 60 },
-    note: ""
+    serving: { grams: 140, label: "2 oz dry, cooked (~140 g)" },
+    per100g: { kcal: 139, protein: 8.0, fat: 2.5, satFat: 0.4, carbs: 23.3, fiber: 3.7, sugar: 1.5, sodium: 25 },
+    note: "Derived from dry-label values at a ~2.4x cooked yield."
   },
   {
     id: "red-lentil-pasta",
-    name: "Red lentil pasta, dry",
+    name: "Red lentil pasta, cooked",
     category: "legume",
-    serving: { grams: 57, label: "2 oz dry (57 g)" },
-    per100g: { kcal: 350, protein: 25.0, fat: 1.5, satFat: 0.3, carbs: 60.0, fiber: 11.0, sugar: 2.0, sodium: 15 },
-    note: ""
+    serving: { grams: 140, label: "2 oz dry, cooked (~140 g)" },
+    per100g: { kcal: 146, protein: 10.4, fat: 0.6, satFat: 0.1, carbs: 25.0, fiber: 4.6, sugar: 0.8, sodium: 6 },
+    note: "Derived from dry-label values at a ~2.4x cooked yield."
   },
 
   // -------------------------------------------------------------- dairy ----
@@ -437,11 +437,11 @@ window.FOODS = [
   // -------------------------------------------------------------- grain ----
   {
     id: "oats",
-    name: "Rolled oats, dry",
+    name: "Oatmeal, cooked (from rolled oats)",
     category: "grain",
-    serving: { grams: 40, label: "1/2 cup dry (40 g)" },
-    per100g: { kcal: 389, protein: 16.9, fat: 6.9, satFat: 1.2, carbs: 66.3, fiber: 10.6, sugar: 0.0, sodium: 2 },
-    note: ""
+    serving: { grams: 240, label: "1 cup cooked (240 g)" },
+    per100g: { kcal: 71, protein: 3.1, fat: 1.3, satFat: 0.2, carbs: 12.0, fiber: 1.9, sugar: 0.0, sodium: 0 },
+    note: "Cooked with water, ~5.5x the dry weight. Derived from dry-label values."
   },
   {
     id: "quinoa-cooked",
@@ -501,11 +501,11 @@ window.FOODS = [
   },
   {
     id: "whole-wheat-pasta",
-    name: "Whole wheat pasta, dry",
+    name: "Whole wheat pasta, cooked",
     category: "grain",
-    serving: { grams: 57, label: "2 oz dry (57 g)" },
-    per100g: { kcal: 348, protein: 14.6, fat: 1.4, satFat: 0.3, carbs: 74.7, fiber: 9.0, sugar: 3.0, sodium: 8 },
-    note: ""
+    serving: { grams: 140, label: "2 oz dry, cooked (~140 g)" },
+    per100g: { kcal: 145, protein: 6.1, fat: 0.6, satFat: 0.1, carbs: 31.1, fiber: 3.8, sugar: 1.3, sodium: 3 },
+    note: "Derived from dry-label values at a ~2.4x cooked yield."
   },
 
   // --------------------------------------------------------- supplement ----

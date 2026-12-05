@@ -40,20 +40,20 @@ window.PRICES = [
   { id: "edamame",             date: "2026-07-26", package: { grams: 396,  price: 3.29 },  unitNote: "Frozen, shelled." },
   { id: "edamame-dried", date: "2026-12-05", package: { grams: 170, price: 5.49 },  unitNote: "6 oz bag." },
   { id: "tvp",                 date: "2026-07-26", package: { grams: 340,  price: 4.99 },  unitNote: "" },
+  { id: "tvp-prepared",       date: "2026-12-05", package: { grams: 1020, price: 4.99 },  unitNote: "Cost of a 340 g dry bag; TVP rehydrates to ~3x its dry weight." },
   { id: "soy-milk",            date: "2026-07-26", package: { grams: 1892, price: 3.99 },  unitNote: "Half gallon; 1 gal ≈ 3,785 g." },
-  { id: "soy-curls",           date: "2026-07-26", package: { grams: 227,  price: 6.99 },  unitNote: "" },
+  { id: "soy-curls",           date: "2026-12-05", package: { grams: 568,  price: 6.99 },  unitNote: "Cost of a 227 g dry bag; soy curls rehydrate to ~2.5x their dry weight." },
 
   // ------------------------------------------------------------- legume ----
   { id: "lentils-cooked",      date: "2026-07-26", package: { grams: 1090, price: 2.49 },  unitNote: "Cost of a 454 g dry bag; dry lentils yield ~2.4x their weight cooked." },
-  { id: "lentils-dry",         date: "2026-07-26", package: { grams: 454,  price: 2.49 },  unitNote: "" },
   { id: "chickpeas-canned",    date: "2026-07-26", package: { grams: 240,  price: 1.29 },  unitNote: "Drained weight of a 15.5 oz can, not net weight." },
-  { id: "chickpeas-dry",       date: "2026-07-26", package: { grams: 454,  price: 2.09 },  unitNote: "" },
+  { id: "chickpeas-dry",       date: "2026-12-05", package: { grams: 1045,  price: 2.09 },  unitNote: "Cost of a 454 g dry bag; dry chickpeas yield ~2.3x their weight cooked." },
   { id: "black-beans-canned",  date: "2026-07-26", package: { grams: 240,  price: 1.19 },  unitNote: "Drained weight." },
   { id: "kidney-beans-canned", date: "2026-07-26", package: { grams: 240,  price: 1.19 },  unitNote: "Drained weight." },
-  { id: "split-peas-dry",      date: "2026-07-26", package: { grams: 454,  price: 2.19 },  unitNote: "" },
+  { id: "split-peas-dry",      date: "2026-12-05", package: { grams: 1316,  price: 2.19 },  unitNote: "Cost of a 454 g dry bag; split peas yield ~2.9x their weight cooked." },
   { id: "hummus",              date: "2026-07-26", package: { grams: 283,  price: 3.79 },  unitNote: "" },
-  { id: "chickpea-pasta",      date: "2026-07-26", package: { grams: 227,  price: 3.49 },  unitNote: "" },
-  { id: "red-lentil-pasta",    date: "2026-07-26", package: { grams: 227,  price: 3.29 },  unitNote: "" },
+  { id: "chickpea-pasta",      date: "2026-12-05", package: { grams: 545,  price: 3.49 },  unitNote: "Cost of an 8 oz (227 g) dry box; pasta yields ~2.4x its dry weight cooked." },
+  { id: "red-lentil-pasta",    date: "2026-12-05", package: { grams: 545,  price: 3.29 },  unitNote: "Cost of an 8 oz (227 g) dry box; pasta yields ~2.4x its dry weight cooked." },
 
   // -------------------------------------------------------------- dairy ----
   { id: "milk-skim",           date: "2026-07-26", package: { grams: 3785, price: 4.09 },  unitNote: "1 gallon ≈ 3,785 g." },
@@ -93,7 +93,7 @@ window.PRICES = [
   { id: "sesame-seeds", date: "2026-12-05", package: { grams: 227, price: 4.49 },  unitNote: "8 oz." },
 
   // -------------------------------------------------------------- grain ----
-  { id: "oats",                date: "2026-07-26", package: { grams: 1130, price: 3.99 },  unitNote: "40 oz canister." },
+  { id: "oats",                date: "2026-12-05", package: { grams: 6215, price: 3.99 },  unitNote: "Cost of a 40 oz (1,130 g) dry canister; oats cooked with water reach ~5.5x their dry weight." },
   { id: "quinoa-cooked",       date: "2026-07-26", package: { grams: 1362, price: 4.99 },  unitNote: "Cost of a 454 g dry bag; quinoa yields ~3x its dry weight cooked." },
   { id: "farro",              date: "2026-12-05", package: { grams: 1135, price: 3.99 },  unitNote: "Cost of a 454 g dry bag; farro yields ~2.5x its dry weight cooked." },
   { id: "barley",             date: "2026-12-05", package: { grams: 1300, price: 1.69 },  unitNote: "Cost of a 454 g dry bag; pearled barley yields ~2.9x its dry weight cooked." },
@@ -101,7 +101,7 @@ window.PRICES = [
   { id: "high-protein-bread",  date: "2026-07-26", package: { grams: 765,  price: 6.99 },  unitNote: "27 oz loaf." },
   { id: "seitan",              date: "2026-07-26", package: { grams: 227,  price: 4.99 },  unitNote: "Prepared, refrigerated." },
   { id: "vital-wheat-gluten",  date: "2026-07-26", package: { grams: 624,  price: 7.49 },  unitNote: "22 oz bag." },
-  { id: "whole-wheat-pasta",   date: "2026-07-26", package: { grams: 454,  price: 2.09 },  unitNote: "" },
+  { id: "whole-wheat-pasta",   date: "2026-12-05", package: { grams: 1090,  price: 2.09 },  unitNote: "Cost of a 454 g dry box; pasta yields ~2.4x its dry weight cooked." },
 
   // --------------------------------------------------------- supplement ----
   { id: "whey-concentrate",    date: "2026-07-26", package: { grams: 2270, price: 54.99 }, unitNote: "5 lb tub." },
