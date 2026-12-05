@@ -11,10 +11,10 @@ soy-milk,soy,1892,3.99,Medium,"Category estimate, Silk/store-brand unsweetened h
 soy-curls,soy,568,6.99,Low,"Category estimate, niche specialty item (Butler Soy Curls); edible weight = cooked yield of the dry package"
 lentils-cooked,legume,1090,2.49,High,Walmart dry lentil bag (store+name blend) ~$2.29-2.69/lb
 chickpeas-canned,legume,240,1.29,High,"Walmart: Great Value $0.86, Bush's $1.37, Goya $1.58 (avg ~$1.27)"
-chickpeas-dry,legume,1045,2.09,High,"Walmart: Great Value $1.46/lb blended with name-brand ~$2.49-2.99/lb; edible weight = cooked yield of the dry package"
+chickpeas-cooked,legume,1045,2.09,High,"Walmart: Great Value $1.46/lb blended with name-brand ~$2.49-2.99/lb; edible weight = cooked yield of the dry package"
 black-beans-canned,legume,240,1.19,High,Walmart: Great Value $0.86 blended with name-brand ~$1.38-1.58
 kidney-beans-canned,legume,240,1.19,High,Walmart: Great Value $0.86 blended with name-brand ~$1.38-1.58
-split-peas-dry,legume,1316,2.19,Medium,"Category estimate, similar tier to dry lentils; edible weight = cooked yield of the dry package"
+split-peas-cooked,legume,1316,2.19,Medium,"Category estimate, similar tier to dry lentils; edible weight = cooked yield of the dry package"
 hummus,legume,283,3.79,Medium,"Category estimate, Sabra (dominant brand) + store-brand blend, 10oz tub"
 chickpea-pasta,legume,545,3.49,Medium,"Category estimate, Banza (dominant brand) 8oz box, frequent-sale-adjusted; edible weight = cooked yield of the dry package"
 red-lentil-pasta,legume,545,3.29,Medium,"Category estimate, Banza/Tolerant red lentil pasta 8oz box; edible weight = cooked yield of the dry package"

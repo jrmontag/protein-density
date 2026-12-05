@@ -2,8 +2,9 @@
  * Nutrition data — one entry per food.
  *
  * All macros are per 100 g of the food AS PURCHASED / AS EATEN in the state
- * named by `name` (dry vs cooked matters — a dry lentil and a cooked lentil are
- * separate entries where both are useful). Per 100 g is the common base because
+ * named by `name` (dry vs cooked matters — dry and rehydrated TVP are
+ * separate entries where both are common). Foods that need preparing are listed
+ * cooked, priced from the dry package at a stated yield. Per 100 g is the common base because
  * it is what both nutrition labels and package prices reduce to.
  *
  * Values come from USDA FoodData Central and manufacturer labels. Brand items
@@ -124,7 +125,7 @@ window.FOODS = [
     note: ""
   },
   {
-    id: "chickpeas-dry",
+    id: "chickpeas-cooked",
     name: "Chickpeas, cooked (from dry)",
     category: "legume",
     serving: { grams: 164, label: "1 cup (164 g)" },
@@ -148,7 +149,7 @@ window.FOODS = [
     note: ""
   },
   {
-    id: "split-peas-dry",
+    id: "split-peas-cooked",
     name: "Split peas, cooked",
     category: "legume",
     serving: { grams: 196, label: "1 cup (196 g)" },
@@ -167,7 +168,7 @@ window.FOODS = [
     id: "chickpea-pasta",
     name: "Chickpea pasta, cooked",
     category: "legume",
-    serving: { grams: 140, label: "2 oz dry, cooked (~140 g)" },
+    serving: { grams: 140, label: "1 cup cooked (140 g)" },
     per100g: { kcal: 139, protein: 8.0, fat: 2.5, satFat: 0.4, carbs: 23.3, fiber: 3.7, sugar: 1.5, sodium: 25 },
     note: "Derived from dry-label values at a ~2.4x cooked yield."
   },
@@ -175,7 +176,7 @@ window.FOODS = [
     id: "red-lentil-pasta",
     name: "Red lentil pasta, cooked",
     category: "legume",
-    serving: { grams: 140, label: "2 oz dry, cooked (~140 g)" },
+    serving: { grams: 140, label: "1 cup cooked (140 g)" },
     per100g: { kcal: 146, protein: 10.4, fat: 0.6, satFat: 0.1, carbs: 25.0, fiber: 4.6, sugar: 0.8, sodium: 6 },
     note: "Derived from dry-label values at a ~2.4x cooked yield."
   },
@@ -503,7 +504,7 @@ window.FOODS = [
     id: "whole-wheat-pasta",
     name: "Whole wheat pasta, cooked",
     category: "grain",
-    serving: { grams: 140, label: "2 oz dry, cooked (~140 g)" },
+    serving: { grams: 140, label: "1 cup cooked (140 g)" },
     per100g: { kcal: 145, protein: 6.1, fat: 0.6, satFat: 0.1, carbs: 31.1, fiber: 3.8, sugar: 1.3, sodium: 3 },
     note: "Derived from dry-label values at a ~2.4x cooked yield."
   },

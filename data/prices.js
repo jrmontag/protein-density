@@ -47,10 +47,10 @@ window.PRICES = [
   // ------------------------------------------------------------- legume ----
   { id: "lentils-cooked",      date: "2026-07-26", package: { grams: 1090, price: 2.49 },  unitNote: "Cost of a 454 g dry bag; dry lentils yield ~2.4x their weight cooked." },
   { id: "chickpeas-canned",    date: "2026-07-26", package: { grams: 240,  price: 1.29 },  unitNote: "Drained weight of a 15.5 oz can, not net weight." },
-  { id: "chickpeas-dry",       date: "2026-12-05", package: { grams: 1045,  price: 2.09 },  unitNote: "Cost of a 454 g dry bag; dry chickpeas yield ~2.3x their weight cooked." },
+  { id: "chickpeas-cooked",       date: "2026-12-05", package: { grams: 1045,  price: 2.09 },  unitNote: "Cost of a 454 g dry bag; dry chickpeas yield ~2.3x their weight cooked." },
   { id: "black-beans-canned",  date: "2026-07-26", package: { grams: 240,  price: 1.19 },  unitNote: "Drained weight." },
   { id: "kidney-beans-canned", date: "2026-07-26", package: { grams: 240,  price: 1.19 },  unitNote: "Drained weight." },
-  { id: "split-peas-dry",      date: "2026-12-05", package: { grams: 1316,  price: 2.19 },  unitNote: "Cost of a 454 g dry bag; split peas yield ~2.9x their weight cooked." },
+  { id: "split-peas-cooked",      date: "2026-12-05", package: { grams: 1316,  price: 2.19 },  unitNote: "Cost of a 454 g dry bag; split peas yield ~2.9x their weight cooked." },
   { id: "hummus",              date: "2026-07-26", package: { grams: 283,  price: 3.79 },  unitNote: "" },
   { id: "chickpea-pasta",      date: "2026-12-05", package: { grams: 545,  price: 3.49 },  unitNote: "Cost of an 8 oz (227 g) dry box; pasta yields ~2.4x its dry weight cooked." },
   { id: "red-lentil-pasta",    date: "2026-12-05", package: { grams: 545,  price: 3.29 },  unitNote: "Cost of an 8 oz (227 g) dry box; pasta yields ~2.4x its dry weight cooked." },
