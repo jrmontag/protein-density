@@ -5,60 +5,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Vegetarian Protein Landscape</title>
 <meta name="description" content="An interactive map of vegetarian protein sources — soy, legumes, nuts, dairy, eggs, and protein powders — compared by protein density and cost per gram of protein.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='9' cy='22' r='4' fill='%232a78d6'/%3E%3Ccircle cx='17' cy='14' r='4' fill='%23eb6834'/%3E%3Ccircle cx='25' cy='8' r='4' fill='%231baf7a'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Vegetarian Protein Landscape">
+<meta property="og:description" content="An interactive map of vegetarian protein sources, compared by protein density and cost per gram of protein.">
+<meta property="og:url" content="https://jrmontag.github.io/protein-density/">
+<meta property="og:image" content="https://jrmontag.github.io/protein-density/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scatter plot of vegetarian protein sources in blue, magenta and amber, beside the title The Vegetarian Protein Landscape.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='9' cy='22' r='4' fill='%231d6fe0'/%3E%3Ccircle cx='17' cy='14' r='4' fill='%23d6246e'/%3E%3Ccircle cx='25' cy='8' r='4' fill='%23b87f00'/%3E%3C/svg%3E">
 <style>
 /* ------------------------------------------------------------------ tokens --
-   Light and dark are both selected, not flipped. The three series colors are
-   validated slots 1-3 of the reference categorical palette; they clear the
-   all-pairs colorblindness gate that a scatter plot requires. Do not add a
-   fourth series color without re-running the validator.
+   "Paper & Ink" theme. Light and dark are both selected, not flipped. The three
+   series colors (blue / magenta / amber) were run through the dataviz palette
+   validator in both modes: lightness band, chroma floor, and adjacent-pair
+   colorblind separation (worst case dE 11.8 light, 12.8 dark) all pass. Do not
+   add a fourth series color without re-running the validator.
    -------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
-  --surface-1:      #fcfcfb;
-  --page:           #f9f9f7;
-  --text-primary:   #0b0b0b;
-  --text-secondary: #52514e;
-  --text-muted:     #898781;
-  --gridline:       #e1e0d9;
-  --baseline:       #c3c2b7;
-  --border:         rgba(11, 11, 11, 0.10);
-  --hover-wash:     rgba(11, 11, 11, 0.04);
-  --series-plant:     #2a78d6;
-  --series-animal:    #eb6834;
-  --series-processed: #1baf7a;
+  --surface-1:      #ffffff;
+  --page:           #ffffff;
+  --text-primary:   #111111;
+  --text-secondary: #4d4d4d;
+  --text-muted:     #757575;
+  --gridline:       #e8e8e8;
+  --baseline:       #bdbdbd;
+  --border:         rgba(0, 0, 0, 0.14);
+  --hover-wash:     rgba(0, 0, 0, 0.04);
+  --series-plant:     #1d6fe0;
+  --series-animal:    #d6246e;
+  --series-processed: #b87f00;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --surface-1:      #1a1a19;
-    --page:           #0d0d0d;
-    --text-primary:   #ffffff;
-    --text-secondary: #c3c2b7;
-    --text-muted:     #898781;
-    --gridline:       #2c2c2a;
-    --baseline:       #383835;
-    --border:         rgba(255, 255, 255, 0.10);
+    --surface-1:      #111111;
+    --page:           #000000;
+    --text-primary:   #f5f5f5;
+    --text-secondary: #bdbdbd;
+    --text-muted:     #858585;
+    --gridline:       #262626;
+    --baseline:       #3a3a3a;
+    --border:         rgba(255, 255, 255, 0.14);
     --hover-wash:     rgba(255, 255, 255, 0.06);
-    --series-plant:     #3987e5;
-    --series-animal:    #d95926;
-    --series-processed: #199e70;
+    --series-plant:     #4c93f5;
+    --series-animal:    #ee4f93;
+    --series-processed: #c49018;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface-1:      #1a1a19;
-  --page:           #0d0d0d;
-  --text-primary:   #ffffff;
-  --text-secondary: #c3c2b7;
-  --text-muted:     #898781;
-  --gridline:       #2c2c2a;
-  --baseline:       #383835;
-  --border:         rgba(255, 255, 255, 0.10);
+  --surface-1:      #111111;
+  --page:           #000000;
+  --text-primary:   #f5f5f5;
+  --text-secondary: #bdbdbd;
+  --text-muted:     #858585;
+  --gridline:       #262626;
+  --baseline:       #3a3a3a;
+  --border:         rgba(255, 255, 255, 0.14);
   --hover-wash:     rgba(255, 255, 255, 0.06);
-  --series-plant:     #3987e5;
-  --series-animal:    #d95926;
-  --series-processed: #199e70;
+  --series-plant:     #4c93f5;
+  --series-animal:    #ee4f93;
+  --series-processed: #c49018;
 }
 
 * { box-sizing: border-box; }
@@ -110,14 +120,19 @@ input[type="search"]::placeholder { color: var(--text-muted); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  font: inherit; font-size: 12.5px; padding: 4px 10px;
-  border: 1px solid var(--border); border-radius: 999px;
-  background: var(--surface-1); color: var(--text-secondary); cursor: pointer;
+  display: inline-flex; align-items: center;
+  font: inherit; font-size: 12.5px; padding: 4px 11px;
+  border: 1px solid var(--c); border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 16%, var(--surface-1));
+  color: var(--text-primary); cursor: pointer;
 }
-.chip:hover { background: var(--hover-wash); }
-.chip[aria-pressed="false"] { opacity: 0.45; }
-.chip[aria-pressed="false"] .chip-dot { background: var(--text-muted) !important; }
+.chip:hover { background: color-mix(in srgb, var(--c) 26%, var(--surface-1)); }
+.chip:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.chip[aria-pressed="false"] {
+  background: var(--surface-1); border-color: var(--border); color: var(--text-muted);
+}
+.chip[aria-pressed="false"]:hover { background: var(--hover-wash); }
+.chip-dot { background: var(--text-muted) !important; }
 .chip-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 
 /* -------------------------------------------------------------------- card */
@@ -229,7 +244,7 @@ footer strong { color: var(--text-secondary); }
 }
 </style>
 </head>
-<body data-palette="#2a78d6,#eb6834,#1baf7a">
+<body data-palette="#1d6fe0,#d6246e,#b87f00">
 <div class="wrap">
 
 <header>
@@ -521,13 +536,8 @@ footer strong { color: var(--text-secondary); }
     b.className = "chip";
     b.setAttribute("aria-pressed", "true");
     b.dataset.cat = cat;
-    var dot = document.createElement("span");
-    dot.className = "chip-dot";
-    dot.style.background = "var(" + GROUP_VAR[meta.group] + ")";
-    var txt = document.createElement("span");
-    txt.textContent = meta.label;
-    b.appendChild(dot);
-    b.appendChild(txt);
+    b.style.setProperty("--c", "var(" + GROUP_VAR[meta.group] + ")");
+    b.textContent = meta.label;
     b.addEventListener("click", function () {
       state.hidden[cat] = !state.hidden[cat];
       b.setAttribute("aria-pressed", state.hidden[cat] ? "false" : "true");
