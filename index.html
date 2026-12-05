@@ -71,7 +71,7 @@ body {
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-.wrap { max-width: 1080px; margin: 0 auto; }
+.wrap { max-width: 1180px; margin: 0 auto; }
 
 header { margin-bottom: 20px; }
 h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em; }
@@ -128,7 +128,25 @@ input[type="search"]::placeholder { color: var(--text-muted); }
   padding: 8px 8px 4px;
   position: relative;
 }
-#chart { display: block; width: 100%; }
+
+/* Two linked charts: side by side when there is room, stacked otherwise. */
+.charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 900px) {
+  .charts { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+.chart-card { margin: 0; }
+.card-head { padding: 6px 8px 0; }
+.card-title { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+.card-sub { font-size: 12.5px; color: var(--text-secondary); margin: 0; max-width: 60ch; }
+.chart-svg { display: block; width: 100%; }
+.frame { fill: none; stroke: var(--baseline); stroke-width: 1; }
+.spoke { stroke: var(--gridline); stroke-width: 1; }
+.vertex-label { fill: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.pull { stroke: var(--text-muted); stroke-linecap: round; opacity: 0.4; }
+.hl-ring { fill: none; stroke: var(--text-primary); stroke-width: 2; pointer-events: none; }
+.hl-label { fill: var(--text-primary); font-size: 11.5px; font-weight: 600; paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; pointer-events: none; }
+tr.hl td { background: var(--hover-wash); }
+.tt-sub { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 8px 0 3px; }
 .axis-text { fill: var(--text-muted); font-size: 11px; }
 .axis-text.tabular { font-variant-numeric: tabular-nums; }
 .axis-title { fill: var(--text-secondary); font-size: 12px; font-weight: 600; }
@@ -207,8 +225,10 @@ footer strong { color: var(--text-secondary); }
     for the same calories, and lower means cheaper protein per gram — the bottom-right corner
     is where you want to shop. 
     </p><p> 
-    Hover or tap a dot for full nutrition details, click a legend
-    chip below to filter by category, or search for a food by name.
+    The second chart shows what rides along with the protein: where each food's calories
+    come from. The two charts are linked — hover or tap a dot in either one and the same
+    food lights up in both, and search highlights matches everywhere. Click a category
+    chip below to filter.
   </p>
 </header>
 
@@ -226,9 +246,13 @@ footer strong { color: var(--text-secondary); }
 <div class="legend" id="legend"></div>
 <div class="chips" id="chips" role="group" aria-label="Filter by food category"></div>
 
-<div id="chart-view">
-  <div class="card">
-    <svg id="chart" role="img" aria-labelledby="chart-title chart-desc"></svg>
+<div id="chart-view" class="charts">
+  <figure class="card chart-card">
+    <div class="card-head">
+      <h2 class="card-title">Protein density vs. cost</h2>
+      <p class="card-sub">Further right: more protein per calorie. Lower: cheaper protein.</p>
+    </div>
+    <svg id="chart" class="chart-svg" role="img" aria-labelledby="chart-title chart-desc"></svg>
     <title id="chart-title">Protein density versus cost for vegetarian protein sources</title>
     <p id="chart-desc" class="visually-hidden">
       Scatter plot. Horizontal axis is grams of protein per 100 calories. Vertical axis is
@@ -236,7 +260,26 @@ footer strong { color: var(--text-secondary); }
       table below the chart.
     </p>
     <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
-  </div>
+  </figure>
+
+  <figure class="card chart-card">
+    <div class="card-head">
+      <h2 class="card-title">Where the calories come from</h2>
+      <p class="card-sub">Each corner is one calorie source. A food sits at the calorie-weighted
+        average of the corners, so it is pulled toward whatever supplies most of its energy.
+        Pulls toward opposite corners cancel, so a dot near the middle can hide a lopsided
+        mix — hover it to see the pulls.</p>
+    </div>
+    <svg id="sources-chart" class="chart-svg" role="img" aria-labelledby="sources-title sources-desc"></svg>
+    <p id="sources-title" class="visually-hidden">Calorie sources for vegetarian protein sources</p>
+    <p id="sources-desc" class="visually-hidden">
+      Pentagon plot with five corners: protein, unsaturated fat, saturated fat, sugar, and
+      starch and other carbohydrates. Each food is placed at the average of the corner
+      positions weighted by the share of its calories from each source. The tooltip and the
+      table list the exact shares.
+    </p>
+    <div class="tooltip" id="sources-tooltip" role="status" aria-live="polite"></div>
+  </figure>
 </div>
 
 <div id="table-view">
@@ -291,6 +334,33 @@ footer strong { color: var(--text-secondary); }
   // ------------------------------------------------------------ derivation --
   // Every metric the chart plots is computed here from the two data files, so
   // the data files never store anything that can drift out of sync.
+  // Calorie sources for the second chart. Calories are rebuilt from grams
+  // (4 kcal/g protein and carbs, 9 kcal/g fat), and fiber is counted as zero —
+  // the same convention as the validation below. "Starch & other carbs" is
+  // carbs minus fiber minus sugar, so it also holds sugar alcohols and the like.
+  var SOURCES = [
+    { key: "protein",  label: "Protein" },
+    { key: "unsatFat", label: "Unsaturated fat" },
+    { key: "satFat",   label: "Saturated fat" },
+    { key: "sugar",    label: "Sugar" },
+    { key: "starch",   label: "Starch & other carbs" }
+  ];
+  function calorieShares(n) {
+    var sugar = Math.min(n.sugar, Math.max(0, n.carbs - n.fiber));
+    var k = {
+      protein:  4 * n.protein,
+      unsatFat: 9 * Math.max(0, n.fat - n.satFat),
+      satFat:   9 * Math.min(n.satFat, n.fat),
+      sugar:    4 * sugar,
+      starch:   4 * Math.max(0, n.carbs - n.fiber - sugar)
+    };
+    var total = 0, key;
+    for (key in k) total += k[key];
+    var shares = {};
+    for (key in k) shares[key] = total > 0 ? k[key] / total : 0;
+    return shares;
+  }
+
   var priceById = {};
   PRICES.forEach(function (p) { priceById[p.id] = p; });
 
@@ -306,7 +376,8 @@ footer strong { color: var(--text-secondary); }
       group: CATEGORIES[f.category].group,
       proteinPer100kcal: n.protein / n.kcal * 100,
       dollarsPerGramProtein: dollarsPerGram / (n.protein / 100),
-      dollarsPerGram: dollarsPerGram
+      dollarsPerGram: dollarsPerGram,
+      shares: calorieShares(n)
     });
   });
 
@@ -324,6 +395,8 @@ footer strong { color: var(--text-secondary); }
       var n = f.per100g;
       if (n.protein > 100) problems.push("protein exceeds 100 g per 100 g: " + f.id);
       if (n.kcal <= 0) problems.push("non-positive kcal: " + f.id);
+      if (n.satFat > n.fat + 0.05) problems.push("saturated fat exceeds total fat: " + f.id);
+      if (n.sugar + n.fiber > n.carbs + 0.5) problems.push("sugar + fiber exceed total carbs: " + f.id);
       // 4/4/9 rule: macros should roughly reconstruct the calorie count.
       var implied = n.protein * 4 + n.carbs * 4 + n.fat * 9 - n.fiber * 4;
       if (n.kcal > 20 && Math.abs(implied - n.kcal) / n.kcal > 0.35) {
@@ -358,6 +431,11 @@ footer strong { color: var(--text-secondary); }
   // named examples spread across the chart's full range rather than a wall of
   // unlabeled dots. Chosen to span categories: soy, legume, nut, egg, supplement.
   var DEFAULT_LABEL_IDS = { "tofu-firm": true, "hummus": true, "whey-isolate": true, "almonds": true, "eggs-whole": true };
+  // The calorie chart crowds toward its middle, so its defaults are instead
+  // foods pulled hard toward a corner — they teach how to read the corners.
+  // (No food here sits near the sugar or saturated-fat corners; that empty
+  // space is itself the finding.)
+  var SOURCES_LABEL_IDS = { "whey-isolate": true, "almond-butter": true, "cheddar": true, "whole-wheat-pasta": true };
 
   // The single cost metric the chart plots.
   var Y = {
@@ -437,12 +515,8 @@ footer strong { color: var(--text-secondary); }
     examplesEl.appendChild(b);
   });
 
-  // ----------------------------------------------------------------- scale --
+  // ----------------------------------------------------------------- shared --
   var SVG_NS = "http://www.w3.org/2000/svg";
-  var svg = document.getElementById("chart");
-  var tooltip = document.getElementById("tooltip");
-  var M = { top: 18, right: 20, bottom: 52, left: 68 };
-  var geom = null; // filled by render(); used by the pointer handler
 
   function el(name, attrs) {
     var e = document.createElementNS(SVG_NS, name);
@@ -461,18 +535,76 @@ footer strong { color: var(--text-secondary); }
     return ticks;
   }
 
-  // -------------------------------------------------------------- rendering --
-  function renderChart() {
-    var data = visibleRows();
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    hideTooltip();
-    if (!data.length) { geom = null; return; }
+  // Both charts register here. Each one owns its svg, tooltip, and the screen
+  // positions of its points (`placed`), plus two overlay groups that the linked
+  // highlight repaints without re-rendering the whole chart.
+  function makeChart(svgId, tooltipId, draw) {
+    return {
+      svg: document.getElementById(svgId),
+      tooltip: document.getElementById(tooltipId),
+      draw: draw,
+      placed: [], byId: {}, labeled: {},
+      under: null, over: null, height: 0
+    };
+  }
 
+  // Draws a dot and records its position. Shared so the two charts mark,
+  // dim, and focus points identically.
+  function addPoint(chart, layer, r, cx, cy, ariaLabel) {
+    var dim = state.query.length > 0 && !matchesQuery(r);
+    var c = el("circle", {
+      class: "dot dot-ring",
+      cx: cx, cy: cy, r: 5,
+      fill: "var(" + GROUP_VAR[r.group] + ")",
+      opacity: dim ? 0.22 : 0.95,
+      tabindex: "0",
+      role: "img"
+    });
+    c.setAttribute("aria-label", ariaLabel);
+    c.addEventListener("focus", function () { setHover(r.food.id, chart); });
+    c.addEventListener("blur", function () { setHover(null, null); });
+    layer.appendChild(c);
+    var p = { row: r, cx: cx, cy: cy };
+    chart.placed.push(p);
+    chart.byId[r.food.id] = p;
+  }
+
+  // Default examples plus search matches get a name label. `side` picks the
+  // anchor so labels near the right edge run leftward.
+  function addLabels(chart, layer, width, sideFn, defaults) {
+    var notable = {};
+    if (width >= 420) for (var id in defaults) notable[id] = true;
+    chart.labeled = {};
+    chart.placed.forEach(function (p) {
+      if (!(notable[p.row.food.id] || matchesQuery(p.row))) return;
+      var anchor = sideFn(p) ? "end" : "start";
+      var t = el("text", { class: "point-label", x: p.cx + (anchor === "end" ? -9 : 9), y: p.cy + 4, "text-anchor": anchor });
+      t.textContent = p.row.food.name;
+      layer.appendChild(t);
+      chart.labeled[p.row.food.id] = true;
+    });
+  }
+
+  function beginChart(chart, height) {
+    var svg = chart.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    chart.placed = []; chart.byId = {}; chart.labeled = {};
     var width = svg.parentNode.clientWidth - 16;
-    var height = Math.max(380, Math.min(600, Math.round(width * 0.62)));
     svg.setAttribute("width", width);
     svg.setAttribute("height", height);
     svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    chart.height = height;
+    return width;
+  }
+
+  // ---------------------------------------------------------- scatter chart --
+  var M = { top: 18, right: 20, bottom: 52, left: 68 };
+
+  function drawScatter(chart, data) {
+    var svg = chart.svg;
+    var width = svg.parentNode.clientWidth - 16;
+    var height = Math.max(380, Math.min(600, Math.round(width * 0.62)));
+    beginChart(chart, height);
 
     var plotW = width - M.left - M.right;
     var plotH = height - M.top - M.bottom;
@@ -519,52 +651,154 @@ footer strong { color: var(--text-secondary); }
     g.appendChild(yTitle);
 
     // --- points -------------------------------------------------------------
-    var pointsG = el("g", {});
-    svg.appendChild(pointsG);
-    var placed = [];
-
+    chart.under = el("g", {}); svg.appendChild(chart.under);
+    var pointsG = el("g", {}); svg.appendChild(pointsG);
     data.forEach(function (r) {
-      var cx = sx(r.proteinPer100kcal), cy = sy(r[Y.key]);
-      placed.push({ row: r, cx: cx, cy: cy });
-
-      var dim = state.query.length > 0 && !matchesQuery(r);
-      var c = el("circle", {
-        class: "dot dot-ring",
-        cx: cx, cy: cy, r: 5,
-        fill: "var(" + GROUP_VAR[r.group] + ")",
-        opacity: dim ? 0.22 : 0.95,
-        tabindex: "0",
-        role: "img"
-      });
-      c.setAttribute("aria-label",
+      addPoint(chart, pointsG, r, sx(r.proteinPer100kcal), sy(r[Y.key]),
         r.food.name + ": " + r.proteinPer100kcal.toFixed(1) +
         " grams protein per 100 calories, " + Y.fmtLong(r[Y.key]));
-      c.addEventListener("focus", function () { showTooltip(r, cx, cy); });
-      c.addEventListener("blur", hideTooltip);
-      pointsG.appendChild(c);
+    });
+    addLabels(chart, pointsG, width, function (p) { return p.cx > M.left + plotW * 0.72; }, DEFAULT_LABEL_IDS);
+    chart.over = el("g", {}); svg.appendChild(chart.over);
+  }
+
+  // ---------------------------------------------------- calorie-source chart --
+  // A generalized ternary plot. Each source is a corner of a regular pentagon;
+  // a food's position is the sum of corner positions weighted by the share of
+  // its calories from each source. With five sources on a 2-D page, different
+  // mixes can land on the same spot, so the exact shares live in the tooltip
+  // and the table — the position is for seeing families and outliers.
+  var VERTEX_NAME_LINES = {
+    protein: ["Protein"],
+    unsatFat: ["Unsaturated", "fat"],
+    satFat: ["Saturated", "fat"],
+    sugar: ["Sugar"],
+    starch: ["Starch &", "other carbs"]
+  };
+  var VERTEX = SOURCES.map(function (s, i) {
+    var a = -Math.PI / 2 + i * 2 * Math.PI / SOURCES.length;   // protein at top, then clockwise
+    return { key: s.key, x: Math.cos(a), y: Math.sin(a) };
+  });
+
+  function drawSources(chart, data) {
+    var svg = chart.svg;
+    var width = svg.parentNode.clientWidth - 16;
+    var height = Math.max(340, Math.min(520, Math.round(width * 0.92)));
+    beginChart(chart, height);
+
+    // Leave room for the corner names: the upper-left/right corners carry
+    // side labels, the top and bottom corners labels above/below.
+    var sideRoom = 82, topRoom = 30, bottomRoom = 44;
+    var R = Math.min((width / 2 - sideRoom) / 0.951, (height - topRoom - bottomRoom) / 1.809);
+    var cx0 = width / 2, cy0 = topRoom + R;
+    function px(u) { return cx0 + R * u; }
+    function py(v) { return cy0 + R * v; }
+    chart.vertexXY = VERTEX.map(function (v) { return { x: px(v.x), y: py(v.y) }; });
+
+    var g = el("g", {});
+    svg.appendChild(g);
+    chart.vertexXY.forEach(function (v) {
+      g.appendChild(el("line", { class: "spoke", x1: cx0, y1: cy0, x2: v.x, y2: v.y }));
+    });
+    g.appendChild(el("polygon", {
+      class: "frame",
+      points: chart.vertexXY.map(function (v) { return v.x + "," + v.y; }).join(" ")
+    }));
+
+    VERTEX.forEach(function (v, i) {
+      var p = chart.vertexXY[i], lines = VERTEX_NAME_LINES[v.key];
+      var anchor = Math.abs(v.x) < 0.7 ? "middle" : (v.x > 0 ? "start" : "end");
+      var tx = p.x + (anchor === "start" ? 8 : anchor === "end" ? -8 : 0);
+      var ty = v.y < -0.9 ? p.y - 10 - (lines.length - 1) * 14      // top corner: above
+             : v.y > 0.5 ? p.y + 18                                  // bottom corners: below
+             : p.y + 4 - (lines.length - 1) * 7;                     // side corners: centered
+      var t = el("text", { class: "vertex-label", x: tx, y: ty, "text-anchor": anchor });
+      lines.forEach(function (line, k) {
+        var ts = el("tspan", { x: tx, dy: k === 0 ? 0 : 14 });
+        ts.textContent = line;
+        t.appendChild(ts);
+      });
+      g.appendChild(t);
     });
 
-    geom = { placed: placed, width: width, height: height };
+    chart.under = el("g", {}); svg.appendChild(chart.under);
+    var pointsG = el("g", {}); svg.appendChild(pointsG);
+    data.forEach(function (r) {
+      var u = 0, v = 0;
+      VERTEX.forEach(function (vx) { u += r.shares[vx.key] * vx.x; v += r.shares[vx.key] * vx.y; });
+      addPoint(chart, pointsG, r, px(u), py(v),
+        r.food.name + ": calories " + SOURCES.map(function (s) {
+          return Math.round(r.shares[s.key] * 100) + "% " + s.label.toLowerCase();
+        }).join(", "));
+    });
+    addLabels(chart, pointsG, width, function (p) { return p.cx > cx0 + R * 0.35; }, SOURCES_LABEL_IDS);
+    chart.over = el("g", {}); svg.appendChild(chart.over);
+  }
 
-    // --- selective direct labels -------------------------------------------
-    // A fixed set of examples (spread across categories) plus anything the
-    // search matched. A label on every point would be unreadable at this
-    // density, and below ~480px even a few labels collide with the marks, so
-    // there the tooltip carries them instead.
-    var notable = {};
-    if (width >= 480) {
-      for (var id in DEFAULT_LABEL_IDS) notable[id] = true;
+  // Under the hovered food in the calorie chart, draw a line to each corner
+  // whose weight is that source's share — the "pull" that put it there.
+  function drawPulls(chart, p) {
+    if (!chart.vertexXY) return;
+    VERTEX.forEach(function (v, i) {
+      var s = p.row.shares[v.key];
+      if (s < 0.02) return;
+      chart.under.appendChild(el("line", {
+        class: "pull", x1: p.cx, y1: p.cy, x2: chart.vertexXY[i].x, y2: chart.vertexXY[i].y,
+        "stroke-width": (1 + s * 5).toFixed(1)
+      }));
+    });
+  }
+
+  var scatter = makeChart("chart", "tooltip", drawScatter);
+  var sources = makeChart("sources-chart", "sources-tooltip", drawSources);
+  var CHARTS = [scatter, sources];
+
+  // ------------------------------------------------------- linked highlight --
+  // One hovered food for the whole page. The chart the pointer is in shows the
+  // tooltip; every chart rings the food and names it; the table row lights up.
+  var hover = { id: null, source: null };
+
+  function setHover(id, sourceChart) {
+    hover.id = id; hover.source = sourceChart;
+    paintHover();
+  }
+
+  function paintHover() {
+    CHARTS.forEach(function (chart) {
+      if (!chart.under) return;
+      while (chart.under.firstChild) chart.under.removeChild(chart.under.firstChild);
+      while (chart.over.firstChild) chart.over.removeChild(chart.over.firstChild);
+      var p = hover.id && chart.byId[hover.id];
+      if (!p) { hideTooltip(chart); return; }
+      if (chart === sources) drawPulls(chart, p);
+      chart.over.appendChild(el("circle", { class: "hl-ring", cx: p.cx, cy: p.cy, r: 9 }));
+      if (chart !== hover.source && !chart.labeled[hover.id]) {
+        var w = +chart.svg.getAttribute("width");
+        var anchor = p.cx > w * 0.7 ? "end" : "start";
+        var t = el("text", { class: "hl-label", x: p.cx + (anchor === "end" ? -13 : 13), y: p.cy + 4, "text-anchor": anchor });
+        t.textContent = p.row.food.name;
+        chart.over.appendChild(t);
+      }
+      if (chart === hover.source) showTooltip(chart, p.row, p.cx, p.cy);
+      else hideTooltip(chart);
+    });
+    for (var id in tableRowById) {
+      tableRowById[id].classList.toggle("hl", id === hover.id);
     }
+  }
 
-    placed.forEach(function (p) {
-      var show = notable[p.row.food.id] || matchesQuery(p.row);
-      if (!show) return;
-      var anchor = p.cx > M.left + plotW * 0.72 ? "end" : "start";
-      var dx = anchor === "end" ? -9 : 9;
-      var t = el("text", { class: "point-label", x: p.cx + dx, y: p.cy + 4, "text-anchor": anchor });
-      t.textContent = p.row.food.name;
-      pointsG.appendChild(t);
+  function renderCharts() {
+    var data = visibleRows();
+    CHARTS.forEach(function (chart) {
+      hideTooltip(chart);
+      if (!data.length) {
+        while (chart.svg.firstChild) chart.svg.removeChild(chart.svg.firstChild);
+        chart.placed = []; chart.byId = {}; chart.under = null;
+        return;
+      }
+      chart.draw(chart, data);
     });
+    paintHover();
   }
 
   // --------------------------------------------------------------- tooltip --
@@ -577,7 +811,8 @@ footer strong { color: var(--text-secondary); }
     return d;
   }
 
-  function showTooltip(r, cx, cy) {
+  function showTooltip(chart, r, cx, cy) {
+    var tooltip = chart.tooltip;
     var f = r.food, n = f.per100g;
     var servK = n.kcal * f.serving.grams / 100;
     var servP = n.protein * f.serving.grams / 100;
@@ -627,6 +862,16 @@ footer strong { color: var(--text-secondary); }
     rowsEl.appendChild(row("Priced", r.price.date));
     tooltip.appendChild(rowsEl);
 
+    var sub = document.createElement("div");
+    sub.className = "tt-sub";
+    sub.textContent = "Calories from";
+    tooltip.appendChild(sub);
+    var shareEl = document.createElement("div");
+    SOURCES.forEach(function (s) {
+      shareEl.appendChild(row(s.label, Math.round(r.shares[s.key] * 100) + "%"));
+    });
+    tooltip.appendChild(shareEl);
+
     if (f.note) {
       var note = document.createElement("div");
       note.className = "tt-note";
@@ -634,43 +879,60 @@ footer strong { color: var(--text-secondary); }
       tooltip.appendChild(note);
     }
 
-    // Place inside the card, flipping before it would run off an edge.
+    // Place inside the card, flipping before it would run off an edge. The
+    // svg sits below the card heading, so offset by where the svg starts.
     tooltip.classList.add("on");
-    var cardW = svg.parentNode.clientWidth;
+    var svg = chart.svg;
+    var cardBox = svg.parentNode.getBoundingClientRect(), svgBox = svg.getBoundingClientRect();
+    var ox = svgBox.left - cardBox.left, oy = svgBox.top - cardBox.top;
+    var cardW = svg.parentNode.clientWidth, cardH = svg.parentNode.clientHeight;
     var tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
-    var left = cx + 16, top = cy - th / 2;
-    if (left + tw > cardW - 8) left = cx - tw - 16;
+    var left = ox + cx + 16, top = oy + cy - th / 2;
+    if (left + tw > cardW - 8) left = ox + cx - tw - 16;
     if (left < 8) left = 8;
+    if (top + th > cardH - 8) top = cardH - th - 8;
     if (top < 8) top = 8;
-    if (top + th > geom.height - 8) top = geom.height - th - 8;
     tooltip.style.left = left + "px";
     tooltip.style.top = top + "px";
   }
 
-  function hideTooltip() { tooltip.classList.remove("on"); }
+  function hideTooltip(chart) { chart.tooltip.classList.remove("on"); }
 
   // Nearest-point hit testing: a 10px dot is far too small to aim at, so the
-  // pointer only has to be closest, within a generous radius.
-  svg.addEventListener("pointermove", function (e) {
-    if (!geom) return;
-    var box = svg.getBoundingClientRect();
-    var px = e.clientX - box.left, py = e.clientY - box.top;
-    var best = null, bestD = Infinity;
-    geom.placed.forEach(function (p) {
-      var d = (p.cx - px) * (p.cx - px) + (p.cy - py) * (p.cy - py);
-      if (d < bestD) { bestD = d; best = p; }
+  // pointer only has to be closest, within a generous radius. Touch fires
+  // pointerdown without a preceding move, and pointerleave right after the
+  // finger lifts — so a tap selects, and only a mouse leaving clears.
+  CHARTS.forEach(function (chart) {
+    function pick(e) {
+      var box = chart.svg.getBoundingClientRect();
+      var px = e.clientX - box.left, py = e.clientY - box.top;
+      var best = null, bestD = Infinity;
+      chart.placed.forEach(function (p) {
+        var d = (p.cx - px) * (p.cx - px) + (p.cy - py) * (p.cy - py);
+        if (d < bestD) { bestD = d; best = p; }
+      });
+      var id = best && bestD <= 26 * 26 ? best.row.food.id : null;
+      if (id !== hover.id || hover.source !== chart) setHover(id, id ? chart : null);
+    }
+    chart.svg.addEventListener("pointermove", pick);
+    chart.svg.addEventListener("pointerdown", pick);
+    chart.svg.addEventListener("pointerleave", function (e) {
+      if (e.pointerType === "mouse") setHover(null, null);
     });
-    if (best && bestD <= 26 * 26) showTooltip(best.row, best.cx, best.cy);
-    else hideTooltip();
   });
-  svg.addEventListener("pointerleave", hideTooltip);
 
   // ----------------------------------------------------------------- table --
+  function pct(v) { return Math.round(v * 100) + "%"; }
   var COLUMNS = [
     { key: "name",                  label: "Food",            get: function (r) { return r.food.name; } },
     { key: "category",              label: "Category",        get: function (r) { return CATEGORIES[r.food.category].label; } },
     { key: "proteinPer100kcal",     label: "Protein /100 kcal", get: function (r) { return r.proteinPer100kcal.toFixed(1) + " g"; } },
     { key: "dollarsPerGramProtein", label: "$ / g protein",   get: function (r) { return "$" + r.dollarsPerGramProtein.toFixed(3); } },
+    { key: "share-protein",         label: "% kcal protein",  get: function (r) { return pct(r.shares.protein); } },
+    { key: "share-unsatFat",        label: "% unsat fat",     get: function (r) { return pct(r.shares.unsatFat); } },
+    { key: "share-satFat",          label: "% sat fat",       get: function (r) { return pct(r.shares.satFat); } },
+    { key: "share-sugar",           label: "% sugar",         get: function (r) { return pct(r.shares.sugar); } },
+    { key: "share-starch",          label: "% starch",        get: function (r) { return pct(r.shares.starch); } },
     { key: "kcal",                  label: "kcal /100 g",     get: function (r) { return String(r.food.per100g.kcal); } },
     { key: "protein",               label: "Protein /100 g",  get: function (r) { return r.food.per100g.protein.toFixed(1) + " g"; } },
     { key: "fat",                   label: "Fat",             get: function (r) { return r.food.per100g.fat.toFixed(1) + " g"; } },
@@ -688,10 +950,13 @@ footer strong { color: var(--text-secondary); }
       case "priceBasis": return r.dollarsPerGram;
       case "proteinPer100kcal":
       case "dollarsPerGramProtein": return r[key];
+      case "share-protein": case "share-unsatFat": case "share-satFat":
+      case "share-sugar": case "share-starch": return r.shares[key.slice(6)];
       default: return r.food.per100g[key];
     }
   }
 
+  var tableRowById = {};
   function renderTable() {
     var head = document.getElementById("thead-row");
     var body = document.getElementById("tbody");
@@ -717,8 +982,13 @@ footer strong { color: var(--text-secondary); }
       return 0;
     });
 
+    tableRowById = {};
     data.forEach(function (r) {
       var tr = document.createElement("tr");
+      tableRowById[r.food.id] = tr;
+      if (r.food.id === hover.id) tr.classList.add("hl");
+      tr.addEventListener("pointerenter", function () { setHover(r.food.id, null); });
+      tr.addEventListener("pointerleave", function () { if (hover.id === r.food.id) setHover(null, null); });
       if (state.query.length > 0) tr.style.opacity = matchesQuery(r) ? "1" : "0.35";
       COLUMNS.forEach(function (col, i) {
         var td = document.createElement("td");
@@ -743,8 +1013,8 @@ footer strong { color: var(--text-secondary); }
 
   // ----------------------------------------------------------------- render --
   function render() {
-    renderChart();
     renderTable();
+    renderCharts();
   }
 
   document.getElementById("food-count").textContent = rows.length;
@@ -758,7 +1028,7 @@ footer strong { color: var(--text-secondary); }
   var resizeTimer = null;
   window.addEventListener("resize", function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(renderChart, 120);
+    resizeTimer = setTimeout(renderCharts, 120);
   });
 
   render();

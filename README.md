@@ -10,6 +10,13 @@ calorie budget.
 
 The bottom-right corner is cheap protein that barely touches your calorie budget.
 
+Beside it, a second chart shows **where each food's calories come from**: a
+pentagon, the five-corner relative of a ternary plot. Its corners are protein,
+unsaturated fat, saturated fat, sugar, and starch & other carbs. Each food sits at the
+calorie-weighted average of the corners. The two charts are linked: hovering (or
+tapping, or tabbing to) a food in either chart, or in the table, rings and names it
+in both. Search highlights matches in both.
+
 Open `index.html` — no build step, no dependencies, no network calls. It works over
 GitHub Pages and equally well by double-clicking the file.
 
@@ -25,6 +32,15 @@ protein without adding calories. Dollars per gram of protein answers the questio
 are actually asking at the shelf.
 
 ## Reading it honestly
+
+The calorie-source chart is a 2-D picture of a five-way split, so it can't be
+exact. Pulls toward opposite corners cancel, so a dot near the middle can be a
+lopsided mix rather than an even one. Hovering a food draws a line to each corner,
+weighted by that source's share, and the tooltip and table give the exact
+percentages. The corner order (protein, unsaturated fat, saturated fat, sugar,
+starch) is the one of the 12 possible orders that cancels least for this data.
+Calories are rebuilt from grams at 4/4/9 kcal per gram, with fiber counted as
+zero.
 
 The axes are about protein and price, so they say nothing about what rides along with
 them. Cheddar and peanut butter look reasonable on protein density but bring a lot of
