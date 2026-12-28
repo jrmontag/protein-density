@@ -192,7 +192,8 @@ tr.hl td { background: var(--hover-wash); }
 /* ----------------------------------------------------------------- tooltip */
 .tooltip {
   position: absolute; z-index: 10; pointer-events: none;
-  min-width: 210px; max-width: 290px;
+  /* max-content: otherwise the box narrows (and grows taller) near an edge. */
+  width: max-content; min-width: 210px; max-width: min(290px, calc(100vw - 16px));
   background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -907,6 +908,11 @@ footer strong { color: var(--text-secondary); }
       var p = hover.id && chart.byId[hover.id];
       if (!p) { hideTooltip(chart); return; }
       if (chart === sources) drawPulls(chart, p);
+      // Repeat the dot on top: a neighbour or its label may be drawn over it.
+      chart.over.appendChild(el("circle", {
+        class: "dot-ring", cx: p.cx, cy: p.cy, r: 5,
+        fill: "var(" + GROUP_VAR[p.row.group] + ")", "pointer-events": "none"
+      }));
       chart.over.appendChild(el("circle", { class: "hl-ring", cx: p.cx, cy: p.cy, r: 9 }));
       if (chart !== hover.source && !chart.labeled[hover.id]) {
         var w = +chart.svg.getAttribute("width");
@@ -927,6 +933,8 @@ footer strong { color: var(--text-secondary); }
     var data = visibleRows();
     CHARTS.forEach(function (chart) {
       hideTooltip(chart);
+      // A hidden box still takes up space; don't let an old spot widen the page.
+      chart.tooltip.style.left = chart.tooltip.style.top = "0";
       if (!data.length) {
         while (chart.svg.firstChild) chart.svg.removeChild(chart.svg.firstChild);
         chart.placed = []; chart.byId = {}; chart.under = null;
@@ -1043,21 +1051,69 @@ footer strong { color: var(--text-secondary); }
       tooltip.appendChild(note);
     }
 
-    // Place inside the card, flipping before it would run off an edge. The
-    // svg sits below the card heading, so offset by where the svg starts.
+    placeTooltip(chart, r.food.id, cx, cy);
     tooltip.classList.add("on");
-    var svg = chart.svg;
-    var cardBox = svg.parentNode.getBoundingClientRect(), svgBox = svg.getBoundingClientRect();
-    var ox = svgBox.left - cardBox.left, oy = svgBox.top - cardBox.top;
-    var cardW = svg.parentNode.clientWidth, cardH = svg.parentNode.clientHeight;
+  }
+
+  // Try a grid of positions around the point and keep the one that hides the
+  // least, weighting dots near the point most. The box may leave the card but
+  // stays in the window, and never covers the selected point: on a screen too
+  // short for both, it runs off the bottom instead, where scrolling reaches it.
+  // All coordinates are relative to the window until the last step.
+  function placeTooltip(chart, id, cx, cy) {
+    var GAP = 16, EDGE = 8, RING = 12;
+    var tooltip = chart.tooltip, card = chart.svg.parentNode;
+    var cardBox = card.getBoundingClientRect(), svgBox = chart.svg.getBoundingClientRect();
     var tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
-    var left = ox + cx + 16, top = oy + cy - th / 2;
-    if (left + tw > cardW - 8) left = ox + cx - tw - 16;
-    if (left < 8) left = 8;
-    if (top + th > cardH - 8) top = cardH - th - 8;
-    if (top < 8) top = 8;
-    tooltip.style.left = left + "px";
-    tooltip.style.top = top + "px";
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var x = svgBox.left + cx, y = svgBox.top + cy;
+
+    function covers(left, top, px, py, pad) {
+      return px > left - pad && px < left + tw + pad && py > top - pad && py < top + th + pad;
+    }
+
+    // The same food's ring in the other chart is worth keeping visible too.
+    var linked = null;
+    CHARTS.forEach(function (other) {
+      var p = other !== chart && other.byId[id];
+      if (!p) return;
+      var box = other.svg.getBoundingClientRect();
+      linked = { x: box.left + p.cx, y: box.top + p.cy };
+    });
+
+    // Beside the point, just outside the card, then slid part-way along it.
+    var lefts = [x + GAP, x - tw - GAP, cardBox.right + EDGE, cardBox.left - tw - EDGE];
+    var tops = [y - th / 2, y + GAP, y - th - GAP];
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
+      lefts.push(x - tw * t);
+      tops.push(y - th * t);
+    });
+
+    var best = null, bestCost = Infinity;
+    lefts.forEach(function (l) {
+      var left = Math.max(EDGE, Math.min(l, vw - tw - EDGE));
+      tops.forEach(function (t) {
+        // Each top is tried as is and nudged into the window.
+        [Math.max(EDGE, Math.min(t, vh - th - EDGE)), t].forEach(function (top) {
+          if (covers(left, top, x, y, RING)) return;
+          var dx = Math.max(left - x, 0, x - left - tw), dy = Math.max(top - y, 0, y - top - th);
+          var cost = Math.sqrt(dx * dx + dy * dy) / 30;   // stay close to the point
+          // Losing the top hides the food's name, so it costs more.
+          cost += Math.max(0, EDGE - top) * 3 + Math.max(0, top + th + EDGE - vh);
+          if (linked && covers(left, top, linked.x, linked.y, RING)) cost += 4;
+          chart.placed.forEach(function (p) {
+            var px = svgBox.left + p.cx, py = svgBox.top + p.cy;
+            if (!covers(left, top, px, py, 5)) return;
+            var d2 = (px - x) * (px - x) + (py - y) * (py - y);
+            cost += 1 / (1 + d2 / 6400);                  // half weight at 80px
+          });
+          if (cost < bestCost) { bestCost = cost; best = { left: left, top: top }; }
+        });
+      });
+    });
+
+    tooltip.style.left = (best.left - cardBox.left - card.clientLeft) + "px";
+    tooltip.style.top = (best.top - cardBox.top - card.clientTop) + "px";
   }
 
   function hideTooltip(chart) { chart.tooltip.classList.remove("on"); }
@@ -1083,6 +1139,12 @@ footer strong { color: var(--text-secondary); }
     chart.svg.addEventListener("pointerleave", function (e) {
       if (e.pointerType === "mouse") setHover(null, null);
     });
+  });
+
+  // The box can now extend past its chart, so a tap anywhere else dismisses it.
+  // (A touch that turns into a scroll ends in pointercancel, not pointerup.)
+  document.addEventListener("pointerup", function (e) {
+    if (hover.source && !hover.source.svg.contains(e.target)) setHover(null, null);
   });
 
   // ----------------------------------------------------------------- table --
